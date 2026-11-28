@@ -54,6 +54,45 @@ export async function fetchOptByKomoditas(
   return (data ?? []) as OptOption[];
 }
 
+/** Grup OPT hasil pencarian lintas komoditas (lihat taniku.opt_nama_key). */
+export type OptGroupOption = {
+  nama_key: string;
+  nama_umum: string | null;
+  nama_latin: string | null;
+  jumlah_komoditas: number;
+};
+
+export async function searchOptByKategori(
+  kategori: OptKategori,
+  query: string,
+  limit = 10,
+): Promise<OptGroupOption[]> {
+  const supabase = createClient();
+  const { data, error } = await supabase.rpc("search_opt_by_kategori", {
+    p_kategori: kategori,
+    p_query: query,
+    p_limit: limit,
+  });
+  if (error) throw error;
+  return (data ?? []) as OptGroupOption[];
+}
+
+/** Top bahan aktif untuk grup OPT, digabung dari semua komoditas. */
+export async function fetchBahanAktifByOptKey(
+  kategori: OptKategori,
+  namaKey: string,
+  limit = 10,
+): Promise<BahanAktifResult[]> {
+  const supabase = createClient();
+  const { data, error } = await supabase.rpc("kendali_opt_bahan_aktif_by_opt_key", {
+    p_kategori: kategori,
+    p_nama_key: namaKey,
+    p_limit: limit,
+  });
+  if (error) throw error;
+  return (data ?? []) as BahanAktifResult[];
+}
+
 export async function fetchBahanAktif(
   komoditasId: number,
   optId: number,
@@ -79,6 +118,21 @@ export async function fetchProdukTop(
     p_komoditas_id: komoditasId,
     p_opt_id: optId,
     p_kategori: kategori,
+    p_top_n: 5,
+  });
+  if (error) throw error;
+  return (data ?? []) as ProdukTopResult[];
+}
+
+/** Top produk untuk grup OPT, digabung dari semua komoditas. */
+export async function fetchProdukTopByOptKey(
+  kategori: OptKategori,
+  namaKey: string,
+): Promise<ProdukTopResult[]> {
+  const supabase = createClient();
+  const { data, error } = await supabase.rpc("kendali_opt_produk_top_by_opt_key", {
+    p_kategori: kategori,
+    p_nama_key: namaKey,
     p_top_n: 5,
   });
   if (error) throw error;

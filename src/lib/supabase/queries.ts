@@ -22,21 +22,23 @@ export type CurrentProfile = {
  */
 export const getCurrentProfile = cache(async (): Promise<CurrentProfile | null> => {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // getClaims() memverifikasi JWT secara lokal (pakai JWKS yang di-cache)
+  // kalau project memakai asymmetric signing key, jadi tidak perlu
+  // round-trip ke Auth server tiap render seperti getUser().
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims;
 
-  if (!user) return null;
+  if (!claims?.sub) return null;
 
   const { data: profile } = await supabase
     .from("profiles")
     .select("full_name, role, phone, provinsi, kabupaten, kecamatan, desa, kode_wilayah")
-    .eq("id", user.id)
+    .eq("id", claims.sub)
     .single();
 
   if (!profile) return null;
 
-  return { id: user.id, email: user.email, ...profile };
+  return { id: claims.sub, email: claims.email, ...profile };
 });
 
 export type LahanRow = {

@@ -36,7 +36,10 @@ supaya terpisah rapi dari schema bawaan Supabase.
 7. Jalankan [`opt-search.sql`](./opt-search.sql) di SQL Editor. Ini membuat fungsi RPC
    untuk fitur Hama/Gulma/Penyakit (satu mesin pencarian, difilter kategori
    `jenis_pestisida`): `list_komoditas_by_kategori`, `list_opt_by_komoditas`,
-   `kendali_opt_bahan_aktif`, `kendali_opt_produk_top`.
+   `kendali_opt_bahan_aktif`, `kendali_opt_produk_top`, plus pencarian langsung
+   by nama OPT lintas komoditas: `search_opt_by_kategori`,
+   `kendali_opt_bahan_aktif_by_opt_key`, `kendali_opt_produk_top_by_opt_key` (nama OPT dikelompokkan lewat `opt_nama_key`).
+   File ini aman dijalankan ulang (`create or replace`).
 8. Jalankan [`lahan.sql`](./lahan.sql) di SQL Editor. Ini membuat tabel
    `taniku.lahan` (data lahan pribadi per-user untuk halaman "Lahan Saya"),
    dengan RLS: tiap user cuma bisa baca/tulis baris miliknya sendiri.

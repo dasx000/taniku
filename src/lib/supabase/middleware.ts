@@ -25,8 +25,10 @@ export async function updateSession(request: NextRequest) {
     },
   );
 
-  // Wajib dipanggil supaya token auth ke-refresh otomatis.
-  await supabase.auth.getUser();
+  // Wajib dipanggil supaya token auth ke-refresh otomatis. getClaims() juga
+  // me-refresh session yang hampir kedaluwarsa, tapi verifikasinya lokal
+  // (tanpa round-trip ke Auth server) kalau project pakai asymmetric key.
+  await supabase.auth.getClaims();
 
   return supabaseResponse;
 }
